@@ -1,0 +1,172 @@
+
+@startuml
+
+title DER_0.3.0 - Supermercado_DB_TPO
+
+' ESTILO
+top to bottom direction
+hide circle
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 5
+skinparam linetype ortho
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #526579
+skinparam ArrowColor #60758A
+skinparam ArrowThickness 1
+
+skinparam EntityBorderColor #60758A
+skinparam EntityFontColor #263746
+
+skinparam nodesep 100
+skinparam ranksep 145
+skinparam padding 8
+
+' CATALOGO
+entity CATEGORIA #E7F0FA {
+  * id_categoria : INT <<PK>>
+  --
+  nombre
+  descripcion
+}
+
+entity PRODUCTO #E7F0FA {
+  * id_producto : INT <<PK>>
+  --
+  nombre
+  descripcion
+  precio_venta
+  id_categoria : INT <<FK>>
+}
+
+' SUCURSAL Y STOCK
+entity SUCURSAL #E8F3ED {
+  * id_sucursal : INT <<PK>>
+  --
+  nombre
+  direccion
+  telefono
+}
+
+entity STOCK_SUCURSAL #E8F3ED {
+  * id_sucursal : INT <<PK, FK>>
+  * id_producto : INT <<PK, FK>>
+  --
+  cantidad
+}
+
+entity EMPLEADO #E8F3ED {
+  * id_empleado : INT <<PK>>
+  --
+  nombre
+  apellido
+  dni
+  fecha_ingreso
+  funcion
+  id_sucursal : INT <<FK>>
+}
+
+' COMPRAS
+entity PROVEEDOR #FFF2DE {
+  * id_proveedor : INT <<PK>>
+  --
+  razon_social
+  cuit
+  telefono
+  email
+  direccion
+}
+
+entity COMPRA #FFF2DE {
+  * id_compra : INT <<PK>>
+  --
+  fecha
+  id_proveedor : INT <<FK>>
+  id_sucursal : INT <<FK>>
+}
+
+entity DETALLE_COMPRA #FFF2DE {
+  * id_compra : INT <<PK, FK>>
+  * id_producto : INT <<PK, FK>>
+  --
+  cantidad
+  precio_unitario
+}
+
+' VENTAS
+entity CLIENTE #F1EAF8 {
+  * id_cliente : INT <<PK>>
+  --
+  nombre
+  apellido
+  dni
+  telefono
+  email
+}
+
+entity MEDIO_PAGO #F1EAF8 {
+  * id_medio_pago : INT <<PK>>
+  --
+  nombre
+  descripcion
+}
+
+entity VENTA #F1EAF8 {
+  * id_venta : INT <<PK>>
+  --
+  fecha
+  id_empleado : INT <<FK>>
+  id_sucursal : INT <<FK>>
+  id_cliente : INT <<FK, NULL>>
+  id_medio_pago : INT <<FK>>
+}
+
+entity DETALLE_VENTA #F1EAF8 {
+  * id_venta : INT <<PK, FK>>
+  * id_producto : INT <<PK, FK>>
+  --
+  cantidad
+  precio_unitario
+}
+
+' RELACIONES REALES
+
+' CATALOGO Y STOCK
+CATEGORIA "1" -right- "0..N" PRODUCTO : clasifica
+PRODUCTO "1" -right- "0..N" STOCK_SUCURSAL : posee
+STOCK_SUCURSAL "0..N" -right- "1" SUCURSAL : registra
+
+' COMPRAS
+PRODUCTO "1" -up- "0..N" DETALLE_COMPRA : corresponde
+DETALLE_COMPRA "1..N" -right- "1" COMPRA : incluye
+COMPRA "0..N" -down- "1" SUCURSAL : recibe
+PROVEEDOR "1" -left- "0..N" COMPRA : suministra
+
+' EMPLEADOS
+SUCURSAL "1" -down- "0..N" EMPLEADO : emplea
+
+' VENTAS
+PRODUCTO "1" -down- "0..N" DETALLE_VENTA : corresponde
+DETALLE_VENTA "1..N" -right- "1" VENTA : incluye
+EMPLEADO "1" -down- "0..N" VENTA : registra
+SUCURSAL "1" -down- "0..N" VENTA : realiza
+CLIENTE "0..1" -left- "0..N" VENTA : identifica
+MEDIO_PAGO "1" -left- "0..N" VENTA : utiliza
+
+legend bottom
+  PK = Clave primaria
+  FK = Clave foranea
+  NULL = Atributo opcional
+
+  Cardinalidades:
+  1 = Exactamente uno
+  0..1 = Cero o uno
+  0..N = Cero o muchos
+  1..N = Uno o muchos
+endlegend
+
+@enduml
